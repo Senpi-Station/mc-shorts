@@ -1,4 +1,6 @@
-# mc-explainer: Minecraft explainer Shorts, made by Claude
+# mc-explainer: Minecraft explainer Shorts skill for Claude
+
+https://github.com/user-attachments/assets/af773bf8-a413-4a3f-98cf-fd87c382a2e7
 
 A Claude Code skill that makes finished Minecraft explainer Shorts on your computer: topic, fact-checked script, then it
 **films every scene in real Minecraft by itself** (sets, an acting player, mobs, props, cameras) and edits the Short
