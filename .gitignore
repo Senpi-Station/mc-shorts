@@ -1,0 +1,14 @@
+engine/run/
+engine/out/
+engine/build/
+engine/.gradle/
+engine/jdk/
+engine/models/
+engine/pyenv/
+engine/expanded/
+engine/whisper/
+**/__pycache__/
+*.mp4
+*.wav
+*.mp3
+words.json

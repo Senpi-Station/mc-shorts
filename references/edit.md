@@ -1,0 +1,43 @@
+# Step 8: Voice and edit
+
+## The voice
+- The user records it, or makes it with ElevenLabs. Ask for the file (WAV or MP3) of the approved script.
+- Voice on frame 0: trim any silence at the start of the file before editing.
+- Word timings come from whisper.cpp automatically (`words.json`); the script fixes their spelling. If a phrase isn't
+  found, open `words.json` and use the words as they were heard.
+
+## edit.json
+```json
+{
+  "voice": "voice.wav", "script": "script.txt", "words": "words.json", "out": "short.mp4",
+  "scenes": "../engine/out",
+  "shots": [
+    {"at": 0, "src": "line01/hook", "start": 8},
+    {"at": "the fuse starts", "src": "line02/pov", "start": "creeper#1.swell_start-0.3", "band": "line02/pov"},
+    {"at": "level ten", "src": "line03/orbit", "start": "xpLevel@big_orb-1.0", "whip": true}
+  ],
+  "captions": {"style": "minecraft", "keywords": {"creeper": "g", "boom": "r"}},
+  "graphics": [{"kind": "text", "text": "3 BLOCKS", "color": "y", "at": "three blocks", "dur": 1.8}],
+  "sounds": [{"at": "level ten", "sound": "levelup", "vol": 0.6}]
+}
+```
+Run `python3 engine/tools/edit.py edit.json`. It writes the Short and `<out>_cuts.png` (a frame just after every cut).
+All fields are explained at the top of `engine/tools/edit.py`.
+
+## Rules
+- **Each shot starts on the phrase that names what it shows**, and shows it at that moment (`start` on the logged event,
+  a few tenths of a second early so the action lands on the word). One shot per idea; cut every 2-4 s.
+- The first shot: the subject big and moving, the voice from frame 0.
+- `whip`: about 3 per Short, only where the place or section changes.
+- `band`: the real HUD from a first-person export along the bottom, for anything about XP, durability, hearts or hotbar.
+- Captions: 1-3 words at a time, the Minecraft font, one coloured key word per idea (red danger, aqua items/magic,
+  yellow numbers, green good). They sit above the HUD band.
+- Graphics only where they show something the words can't (a big number popping as it happens, the death screen at a
+  death). Never a label that repeats the words.
+- Game sound stays under the voice (`game_audio_db`, default -14). Add the real sound for any key action the game
+  audio doesn't carry clearly (`levelup`, `click`, `orb`, `hit`, `explode`, `pop`, `whoosh`).
+- Loudness ends at -14 LUFS automatically.
+
+## Check before showing
+Look at the cuts sheet, then watch the first 2 seconds frame by frame and the whole thing once at full speed.
+The checklist is in `references/review.md`.
