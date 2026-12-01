@@ -11,6 +11,13 @@
 
 ## Part 2: Writing the script
 
+### The shape that the biggest Minecraft explainers use
+- A **question hook**, then a ladder of **"But..." catches**, each one flipping what the viewer just thought.
+- **Short, flat sentences.** Numbers people can picture. Lines that read like a stat sheet sound machine-written.
+- Calibrate on real Shorts: transcribe 3-5 of the biggest Shorts in the user's niche and match their sentence length.
+- **No side facts** (a second mechanic that isn't the point) and **no tours** of biomes or structures.
+- Every time the script changes, show it again **as one plain block**, never "the 8-line version".
+
 ### The hook (sentence one)
 - The voice starts on the very first frame. **No silent lead-in, no "Hey guys", no build-up.**
 - Sentence one carries the shocking number or the curiosity gap. A hidden rule plus a small teaser beats a stat.

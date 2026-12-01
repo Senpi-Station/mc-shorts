@@ -17,6 +17,16 @@
 7. **One continuous camera per action** (throw → flight → landing → reaction), with any speed change inside that
    same angle. Not three angles on one event.
 
+## The creative bar
+- **Every line is something built, transformed or happening on camera.** Never a flyover with a number pasted on top.
+  "How long is it" = a tape measure shooting out along it; "the bed dries up" = the water flipping to dirt in a wave;
+  "six million blocks of water" = a giant bucket tipping into it. Ask of every line: what gets built, poured, flipped,
+  stacked or broken here?
+- **Make it satisfying:** counters that tick as each thing lands, a burst of the block's own particles and a short rising
+  pop on every block that appears, things built under or around the character. If you can imagine it, build it.
+- **Props must look real and premium.** A clock is a real clock face with moving hands, not the flat clock item. A
+  seed reveal is the game's own Create New World screen typing it, not a page of text.
+
 ## Motion (measured on Shorts with millions of views)
 - **Cut every 2-4 s, when the idea changes**, not on a timer. Lists are the exception: 0.6-0.8 s per item.
 - **Something in frame is always moving**: a slow eased camera drift, or the action. Every move eases in and out.

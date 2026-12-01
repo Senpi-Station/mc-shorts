@@ -95,6 +95,9 @@ steps backwards, a camera that lurches fast-slow) is something the viewer will s
 even if the frames look fine; a WARN means look at that second yourself. Fix the plan and re-run only what's
 wrong (`--export` re-exports cameras without re-recording).
 
+**Fix every flaw you already know about before you show the user anything.** Don't render for their review while a
+known problem is still in it.
+
 ### Step 8: Voice and edit (`references/edit.md`)
 Put the user's voice file next to the script. Write `edit.json`: each shot starts on a phrase of the script and shows a
 named moment from a recording; captions in the Minecraft font with one coloured key word; about 3 whip pans at section
