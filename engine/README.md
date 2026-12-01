@@ -40,6 +40,9 @@ python3 tools/scene.py run plans/clip02.json  # record + export cameras + frames
   `$GAME_LOCK`).
 - On first launch the mod sets its own game settings: keeps running in the background, speakers muted (exports still
   carry game sound), first-launch screen skipped.
+- While a scene records or exports, the game window ignores the keyboard and mouse, so clicking or typing in it by
+  accident can't pause the world, turn the player or change a shot. The window title says so, and the pointer is never
+  captured. The game works normally again when the run ends; `scene.py stop` still stops a run at any time.
 
 Build the jar by itself with `./gradlew build` (-> `build/libs/`).
 

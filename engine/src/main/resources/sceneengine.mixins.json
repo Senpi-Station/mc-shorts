@@ -3,6 +3,6 @@
 	"package": "dev.sceneengine.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": ["FluidFreeze", "LavaNoFire", "FluidNoMixing", "SandStays", "FallingSync", "DeadPlayerStays", "OrbsStayApart", "ServerTickClock"],
-	"client": ["NoWaterSpecks", "SmoothDisplays"],
+	"client": ["NoWaterSpecks", "SmoothDisplays", "InputLockKeys", "InputLockMouse", "InputLockTitle"],
 	"injectors": {"defaultRequire": 1}
 }

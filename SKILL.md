@@ -39,7 +39,8 @@ a Windows problem.
    Sodium, Complementary Reimagined); most of the showcase-style scenes use them.
 4. `python3 engine/tools/scene.py doctor` again: everything required must say OK.
 The first scene run downloads Minecraft itself (about 1 GB, a minute or two on a fast connection). A Minecraft window opens and runs by
-itself while scenes record; tell the user to leave it alone (it doesn't need focus).
+itself while scenes record; tell the user to leave it alone (it doesn't need focus, and it ignores the keyboard and
+mouse while it films, so a stray click can't spoil a scene).
 
 ## Before you start: ask three things (once, in one message)
 1. **"Do you have a skin you'd like to use?"** A skin PNG file (and whether it has slim or wide arms). If they say no,

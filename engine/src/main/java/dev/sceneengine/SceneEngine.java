@@ -43,6 +43,7 @@ public final class SceneEngine implements ClientModInitializer {
 	public void onInitializeClient() {
 		MacAwake.begin();
 		ClientTickEvents.END_CLIENT_TICK.register(SceneEngine::prepareGame);
+		ClientTickEvents.END_CLIENT_TICK.register(InputLock::tick);    // keyboard and mouse off while filming
 		String planPath = System.getProperty("scene.plan");
 		if (planPath == null || planPath.isBlank()) {
 			// watch-folder mode: run every plan dropped into <game dir>/scene-engine/inbox/
