@@ -77,3 +77,29 @@ python3 engine/tools/scene.py run plans/line03.json plans/line04.json
   cameras or `out/<name>/cameras.json`), `--keep-open` keeps the game for the next run, `stop` closes it.
 - It stops by itself with a reason if anything goes wrong; read the end of `engine/run/scene-engine/game.log` for more.
 - **Check the frames** (`out/<name>/frames/` and each MP4) before editing. Re-run only what's wrong.
+
+## More rules learned from real runs (mobs, triggers, first person)
+- **Check framing before any shader render.** Export one low-quality frame per camera at the key moment (or read the
+  log and pull a frame) before a full shader export. Placing cameras and props by working out angles cost a dozen
+  re-renders: props above the frame, a lantern or tree in the lens, particles flying into a low camera.
+- **Every re-record is a new take**: mob AI never repeats exactly. Anchor every cut to a logged event, not a tick:
+  `"start": "marker#1.appear-0.66"`.
+- **Trigger on real game state**: an `every: 1` event runs `execute ... unless entity @e[type=marker] run summon marker ~ ~ ~`
+  when the condition is true (e.g. a Warden standing on a boat: `if block ~ ~-0.2 ~ air if entity @e[type=oak_boat,distance=..1.6]`;
+  a mob seated: `execute as @e[type=zombie] on vehicle ...` summoning an `interaction`; a death: a `health` scoreboard
+  objective and `@a[scores={hpw=..0}]`). Watch `marker` / `interaction`: the engine logs `marker#1.appear` and props
+  pop on it with `"after": "marker#1.appear"`. A second marker with a tag gives a second event.
+- **Live labels**: a `stat` visual's text can hold `{hp}` (also `{x}` `{y}` `{z}`): "{hp} HP" over a mob, read from the
+  game. Size about 0.5 riding a mob; tick/cross verdicts about 1.0-1.2.
+- **Wardens**: a summoned Warden digs back down within seconds unless it spawns with
+  `Brain:{memories:{"minecraft:dig_cooldown":{value:{},ttl:24000L}}}`. Setting its anger NBT did nothing; it targets the
+  player only after hearing footsteps within ~16 blocks, and attacks only while the footsteps keep coming (normal
+  walking legs; tiny shuffles make no step sounds).
+- **`!walkmob` sets positions on the ground**, so a mob walks through entities (boats). Use real AI when an entity
+  interaction is the point.
+- **Mobs walk around a boat on open ground**: funnel them (a 2-wide lane, boat in the middle) to make them meet it.
+- **First person**: a `pov` export plus `band` shows the HUD twice (small original under the big band). Use a
+  log-keyed camera instead (`keys` from the player's logged position, looking at the target) + `band` from the pov.
+  At eye height a mob 1-2 blocks away is just a dark slab; offset it over the shoulder (1 back, 0.55 right, +0.25 up).
+- **A burst of props + particles in one tick hitches the recording** (frozen frames): put a `slow` window over it.
+- **Particles near a low camera fill the lens with big squares**: keep `poof` and wide spreads away from cameras.
