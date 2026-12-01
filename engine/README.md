@@ -481,3 +481,20 @@ A plan can list ready-made visualisations; `scene.py` expands each into props, s
 | `void_stage` | A black room around a spot with one soft light: a stage for hero props (a reveal, a price, a single block). |
 | `wheel` | A probability wheel on the ground: coloured slices by percentage; a pointer spins, slows and stops on the result (`pointer`: any item drawn pointing to its top-right corner; `pointer_size`, `result_at`). |
 | `xray` | An x-ray cutaway: the ground in a box disappears layer by layer from the top, leaving the ores floating. |
+
+### Block props that move like real things (`tools/kit.py`, added 11-30)
+Made after a study of @enclippych's handmade props. Every field is documented at the top of `tools/kit.py`
+(`wave`: in its function).
+
+| type | what it shows |
+|---|---|
+| `rig` | A real build that comes apart: a vanilla structure (`"structure": "village/plains/houses/plains_small_house_1"`, read from the game jar), a block list or fills is built as real blocks; at `t` every block becomes a prop (the real blocks go 2 ticks later, no empty frame) and named parts `tip`, `turn`, `move`, `wobble`, `fold` (a frame racking like a parallelogram, the roof riding level) or `scatter` (each block flies off, spins, lands, can pop away). `settle` puts real blocks back. Beds, chests and signs have no prop model: they vanish at the takeover (it says so). Big rigs add a short `slow` window for the takeover tick. |
+| `score_bar` | A column of real-looking blocks whose height IS the number (fractions too), the number riding on top. `cut`: a flat red-and-white saw crosses it, the bottom turns into another block from the cut down (`redstone_block`), the top is knocked off, leans, drops and crumbles. |
+| `block_clock` | A clock built from blocks (gold rim, pale face, dark marks, red and black hands) that assembles from the middle out; `spin` turns the hands. |
+| `slot_board` | A board of slots flipping from one colour to another in batches, with "n / total" over it (a mob cap filling). |
+| `pole` | A red-and-white surveyor's pole building itself up, with an optional label on top. |
+| `wave` | A tsunami: a stepped wall of see-through water (the mod's `sceneengine:wave` model) rolls in, rises, curls its lip forward and crashes flat with white spray, `debris` blocks tumbling on the crest. Reads best from the front; from the side the layers can look like stacked slabs. |
+
+Test sets: `plans/kit/make.py` writes `kit_rig.json` (house tips into the ground, house splits, log frame folds, wall
+bursts), `kit_props.json` (score bar + cut, clock, slot board, pole, a soil chunk lifting out and going back) and
+`kit_wave.json` (the wave).

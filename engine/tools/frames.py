@@ -20,6 +20,11 @@ for e in log["events"]:
     if e["name"].endswith(".appear"):
         continue
     moments.append((e["rec"], e["t"], e["name"]))
+if len(moments) > 150:   # a rig logs every block's in/landed/gone (1,000+ moments): one still per tick is plenty
+    by_rec = {}
+    for rec, t, name in moments:
+        by_rec.setdefault(rec, (rec, t, name))
+    moments = sorted(by_rec.values())
 os.makedirs(os.path.join(out, "frames"), exist_ok=True)
 for mp4 in sorted(glob.glob(os.path.join(out, "*.mp4"))):
     cam = os.path.basename(mp4)[:-4]

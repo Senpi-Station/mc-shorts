@@ -536,7 +536,9 @@ def game_running():
 
 
 def lock_is_ours():
-    return LOCK.exists() and LOCK.read_text().startswith(f"scene-engine scene.py {ROOT}")
+    # this process's own lock: two runs from the same engine folder used to both pass a folder-only check, run at once
+    # and kill each other's game
+    return LOCK.exists() and LOCK.read_text().startswith(f"scene-engine scene.py {ROOT} (pid {os.getpid()})")
 
 
 def take_lock(wait_min=0):

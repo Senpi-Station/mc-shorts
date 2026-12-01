@@ -3,6 +3,6 @@ build/
 run/
 out/
 jdk/
-models/
+/models/
 pyenv/
 expanded/

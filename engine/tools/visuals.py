@@ -1112,5 +1112,20 @@ def expand(plan):
     out["events"] = plan.get("events", []) + acc.get("events", [])
     if acc.get("rules"):
         out["rules"] = {**acc["rules"], **plan.get("rules", {})}
+    if acc.get("slow"):   # visuals that summon hundreds of props in one tick ask for a slowed window (tools/kit.py rig)
+        # overlapping windows become one, at the slowest rate any of them asked for
+        win = []
+        for w in sorted(plan.get("slow", []) + acc["slow"], key=lambda w: w["from"]):
+            if win and w["from"] <= win[-1]["to"] + 1:
+                win[-1]["to"] = max(win[-1]["to"], w["to"])
+                win[-1]["rate"] = min(win[-1].get("rate", 4), w.get("rate", 4))
+            else:
+                win.append(dict(w))
+        out["slow"] = win
     out.pop("visuals")
     return out
+
+
+# block props that move like real things: rig, score_bar, block_clock, slot_board, pole (tools/kit.py)
+from kit import KIT_TYPES  # noqa: E402
+TYPES.update(KIT_TYPES)
