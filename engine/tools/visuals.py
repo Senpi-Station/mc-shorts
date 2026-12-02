@@ -64,17 +64,20 @@ def _fmt(val, c):
 
 
 def counter(v):
-    """A floating number that changes on the given ticks, with a little bump each time. steps: [[t, text], ...]."""
+    """A floating number that changes on the given ticks, with a little bump each time. steps: [[t, text], ...] or
+    [[t, text, color], ...] to change colour as it goes."""
     at, steps = v["at"], v["steps"]
     rise = {t: h for t, h in v.get("rise", [])}
     props = []
-    for k, (t, text) in enumerate(steps):
+    for k, step in enumerate(steps):
+        t, text = step[0], step[1]
+        col = step[2] if len(step) > 2 else v.get("color", "yellow")
         nxt = steps[k + 1][0] if k + 1 < len(steps) else None
         y_off = 0.0
         if v.get("follow") and rise:   # the number sits on top of a growing stack
             done = [h for tt, h in rise.items() if tt <= t]
             y_off = (max(done) if done else 0) - max(rise.values())
-        p = {"id": f"{v['id']}_{k}", "text": str(text), "color": v.get("color", "yellow"), "bold": True,
+        p = {"id": f"{v['id']}_{k}", "text": str(text), "color": col, "bold": True,
              "at": _p(at, [0, y_off, 0]), "size": v.get("size", 1.0), "in": {"t": t, "anim": "none"},
              "keys": [{"t": 0, "scale": [1.25, 1.25, 1.25]}, {"t": 4, "scale": [1, 1, 1]}]}
         if nxt is not None:
@@ -459,13 +462,21 @@ def dice_row(v):
 
 
 def timer(v):
-    """Seconds counting up (or down) in the air: "35.4 s". Optionally follows an entity."""
+    """Seconds counting up (or down) in the air: "35.4 s". Optionally follows an entity.
+    "ramp": true colours it green -> yellow -> gold -> red as it nears its end (a timer running out).
+    "ease": "out" rolls fast then slows (a counter landing on its number)."""
     t0, ticks = int(v.get("t", 0)), int(v.get("ticks", 60))
     a, b = float(v.get("from", 0)), float(v["to"])
     fmt = v.get("format", "{:.1f} s")
     steps = []
     for k in range(0, ticks + 1, 2):
-        steps.append([t0 + k, fmt.format(a + (b - a) * k / ticks)])
+        u = k / ticks
+        if v.get("ease") == "out":
+            u = 1 - (1 - u) ** 3
+        step = [t0 + k, fmt.format(a + (b - a) * u)]
+        if v.get("ramp"):
+            step.append("green" if u < 0.45 else "yellow" if u < 0.65 else "gold" if u < 0.85 else "red")
+        steps.append(step)
     c = counter({"id": v["id"], "at": v["at"], "steps": steps, "color": v.get("color", "green"), "size": v.get("size", 0.8)})
     if v.get("follow"):
         for p in c["props"]:

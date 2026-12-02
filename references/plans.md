@@ -59,6 +59,9 @@ was, tick by tick, and every named moment). Full field list: `engine/README.md`.
 - **Hook shot**: the subject big and already moving by 0.5 s. For a mob that must move at t = 0, use `"freeze": false`,
   speed 0 in setup and back at t = 0.
 - Never put the player between the camera and what the line is about. Leave room for motion.
+- **Camera moves are short**: give a `move` a `from`/`to` of about 9 ticks (0.45 s), then hold the camera still. A move
+  stretched over the whole plan reads as a slow drift, which the edit rules ban. Frame the subject at ~30-40 % of the
+  frame height with room above its head for the line's graphic (see `shots.md`).
 - Give each line's moment 2-3 cameras (wide, side, close) so the edit has choice.
 - Mobs burn in daylight: record at night (`time set 18000`) and draw it as day at export (`"export": {"timeOfDay": 1000}`).
 - Sleeping only works at night. Zombie loot and grass seeds fill the frame: `kill @e[type=item]` every few ticks.
@@ -73,14 +76,16 @@ was, tick by tick, and every named moment). Full field list: `engine/README.md`.
 python3 engine/tools/scene.py run plans/line03.json plans/line04.json
 ```
 - Runs every plan: record, timing check (retakes if the machine was too busy), camera export, frames. A few minutes per scene.
+- `--preview` = the framing check before any real export: no shaders, quarter size, 10 fps, into `out/<name>/preview/`
+  with `<camera>_sheet.jpg` contact sheets; reuses the recording if there is one. Preview until every sheet is right,
+  then `--export` once.
 - `--record` records only (for fact tests), `--export` re-exports the cameras from the saved replay (after changing
   cameras or `out/<name>/cameras.json`), `--keep-open` keeps the game for the next run, `stop` closes it.
 - It stops by itself with a reason if anything goes wrong; read the end of `engine/run/scene-engine/game.log` for more.
 - **Check the frames** (`out/<name>/frames/` and each MP4) before editing. Re-run only what's wrong.
 
 ## More rules learned from real runs (mobs, triggers, first person)
-- **Check framing before any shader render.** Export one low-quality frame per camera at the key moment (or read the
-  log and pull a frame) before a full shader export. Placing cameras and props by working out angles cost a dozen
+- **Check framing before any shader render** with `--preview` (contact sheets, no shaders). Placing cameras and props by working out angles cost a dozen
   re-renders: props above the frame, a lantern or tree in the lens, particles flying into a low camera.
 - **Every re-record is a new take**: mob AI never repeats exactly. Anchor every cut to a logged event, not a tick:
   `"start": "marker#1.appear-0.66"`.

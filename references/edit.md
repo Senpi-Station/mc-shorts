@@ -26,16 +26,28 @@ All fields are explained at the top of `engine/tools/edit.py`.
 
 ## Rules
 - **Each shot starts on the phrase that names what it shows**, and shows it at that moment (`start` on the logged event,
-  a few tenths of a second early so the action lands on the word). One shot per idea; cut every 2-4 s.
+  a few tenths of a second early so the action lands on the word). One shot per idea; cut every 1.5-2 s.
 - The first shot: the subject big and moving, the voice from frame 0.
 - `whip`: about 3 per Short, only where the place or section changes.
 - `band`: the real HUD from a first-person export along the bottom, for anything about XP, durability, hearts or hotbar.
-- Captions: 1-3 words at a time, the Minecraft font, one coloured key word per idea (red danger, aqua items/magic,
-  yellow numbers, green good). They sit above the HUD band.
+- Captions: 1-3 words at a time, the Minecraft font, one coloured key word per idea, in the same colour code as the
+  graphics:
+
+  | Code | Colour | Means |
+  |---|---|---|
+  | `r` | red | danger, failure |
+  | `y` | yellow | items, numbers |
+  | `a` | aqua | Nether, diamonds, mob names |
+  | `g` | green | good |
+  | `p` | purple | enchants, the End |
+
+  They sit below the subject and above the HUD band.
 - Graphics only where they show something the words can't (a big number popping as it happens, the death screen at a
   death). Never a label that repeats the words.
 - Game sound stays under the voice (`game_audio_db`, default -14). Add the real sound for any key action the game
   audio doesn't carry clearly (`levelup`, `click`, `orb`, `hit`, `explode`, `pop`, `whoosh`).
+- One short sound on each graphic pop (a key press, a stamp, a counter starting, an item landing), the same sound for
+  the same kind of pop every time.
 - Loudness ends at -14 LUFS automatically.
 
 ## Check before showing

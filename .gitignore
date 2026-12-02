@@ -12,3 +12,4 @@ engine/whisper/
 *.wav
 *.mp3
 words.json
+.DS_Store

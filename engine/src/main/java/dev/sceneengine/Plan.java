@@ -26,6 +26,7 @@ final class Plan {
 	String stageType = "flat";   // "flat" (superflat) or "natural" (normal terrain, fixed seed)
 	String seed = "scene";
 	Integer atY = null;           // stage "at" with three numbers: search down from this y for the floor
+	boolean structures = false;   // natural: generate villages, shipwrecks etc. (off by default: they get in the way of a set)
 	String dimension = "overworld";   // "overworld", "nether" or "end": where the scene is staged and filmed
 	int[] at = null;              // natural: stage origin x, z (else: the engine finds a flat, dry plains spot)
 	int[] level = {-14, -24, 14, 14};   // natural: x1, z1, x2, z2 box (relative) raised to one flat grass level, cleared of trees   // mobs stand still (/tick freeze) from staging until t = 0
@@ -133,12 +134,14 @@ final class Plan {
 			JsonObject st = o.getAsJsonObject("stage");
 			if (st.has("type")) p.stageType = st.get("type").getAsString();
 			if (st.has("seed")) p.seed = st.get("seed").getAsString();
+			if (st.has("structures")) p.structures = st.get("structures").getAsBoolean();
 			if (st.has("dimension")) {
 				p.dimension = st.get("dimension").getAsString().toLowerCase(java.util.Locale.ROOT).replace("minecraft:", "").replace("the_", "");
 				if (!List.of("overworld", "nether", "end").contains(p.dimension))
 					throw new IllegalArgumentException("stage.dimension must be overworld, nether or end, not " + st.get("dimension").getAsString());
 			}
-			if (st.has("level")) { var lv = st.getAsJsonArray("level"); p.level = new int[]{lv.get(0).getAsInt(), lv.get(1).getAsInt(), lv.get(2).getAsInt(), lv.get(3).getAsInt()}; }
+			if (st.has("level") && st.get("level").isJsonPrimitive() && !st.get("level").getAsBoolean()) p.level = null;   // "level": false = real terrain untouched
+			else if (st.has("level")) { var lv = st.getAsJsonArray("level"); p.level = new int[]{lv.get(0).getAsInt(), lv.get(1).getAsInt(), lv.get(2).getAsInt(), lv.get(3).getAsInt()}; }
 			if (st.has("at")) {   // [x, z], or [x, y, z]: stand on the first floor found going down from y (layered places: the Nether, caves)
 				var a = st.getAsJsonArray("at");
 				if (a.size() >= 3) { p.at = new int[]{a.get(0).getAsInt(), a.get(2).getAsInt()}; p.atY = a.get(1).getAsInt(); }

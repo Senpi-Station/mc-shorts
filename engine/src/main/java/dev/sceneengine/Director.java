@@ -147,7 +147,7 @@ final class Director {
 				ui.setSeed(plan.seed);
 				ui.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
 				ui.setAllowCommands(true);
-				ui.setGenerateStructures(false);
+				ui.setGenerateStructures(plan.structures);
 				ui.setBonusChest(false);
 				// no natural spawns from the first tick: only what the plan summons is in the scene
 				GameRules gr = ui.getGameRules();

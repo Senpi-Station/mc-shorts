@@ -10,7 +10,7 @@ from pathlib import Path
 PYENV = Path(__file__).resolve().parent.parent / "pyenv"
 WIN = os.name == "nt"
 PY = PYENV / ("Scripts/python.exe" if WIN else "bin/python3")
-PACKAGES = ["numpy", "pillow"]
+PACKAGES = ["numpy", "pillow", "yt-dlp", "certifi"]   # yt-dlp: the YouTube search (scripts/yt_search.py); certifi: its HTTPS on python.org Pythons
 
 
 def inside():
@@ -42,18 +42,18 @@ def reexec():
 
 
 def missing(python=None):
-    """Which of numpy / Pillow the given python (default: pyenv/ if it exists, else this one) can't import."""
+    """Which of numpy / Pillow / yt-dlp / certifi the given python (default: pyenv/ if it exists, else this one) can't import."""
     import subprocess
     py = python or (str(PY) if PY.exists() else sys.executable)
     out = []
-    for mod, pkg in (("numpy", "numpy"), ("PIL", "pillow")):
+    for mod, pkg in (("numpy", "numpy"), ("PIL", "pillow"), ("yt_dlp", "yt-dlp"), ("certifi", "certifi")):
         if subprocess.run([py, "-c", f"import {mod}"], capture_output=True).returncode != 0:
             out.append(pkg)
     return out
 
 
 def make(say=print):
-    """Create pyenv/ and install numpy + Pillow into it (about 40 MB)."""
+    """Create pyenv/ and install numpy, Pillow, yt-dlp and certifi into it (about 45 MB)."""
     import subprocess
     if not PY.exists():
         say("python packages: making the engine's own Python environment in pyenv/ ...")
@@ -63,5 +63,5 @@ def make(say=print):
         say(f"python packages: installing {', '.join(need)} into pyenv/ ...")
         subprocess.run([str(PY), "-m", "pip", "install", "--quiet", "--disable-pip-version-check"] + need, check=True)
     left = missing(str(PY))
-    say("python packages: OK (numpy, Pillow)" if not left else f"python packages: still missing {', '.join(left)}")
+    say("python packages: OK (numpy, Pillow, yt-dlp, certifi)" if not left else f"python packages: still missing {', '.join(left)}")
     return not left

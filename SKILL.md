@@ -73,8 +73,10 @@ Fix every FAIL, think about every WARN, then the manual checks in `references/sc
 never be the one to find a repeated opener or a wrong number. Show the script; wait for their OK before filming.
 
 ### Step 5: Shot plan (`references/shots.md`)
-One row per sentence: the words, what's on screen, the camera, the scene it comes from. Every claim gets a picture
-that **shows** it. Mark the 2-3 moments that get the most effort (hook, payoff, ending). Show the user the list.
+One row per sentence: the words, what's on screen, **what gets built or added (props, graphics, effects)**, the camera,
+the scene it comes from. Every claim gets a picture that **shows** it, and every line that describes an action shows
+that action happening. If the user asked for a style (props, graphics, animations), their ask beats every default
+in the references. Mark the 2-3 moments that get the most effort (hook, payoff, ending). Show the user the list.
 
 ### Step 6: Scene plans (`references/plans.md`)
 **The visuals library is a toolbox, not a menu.** Don't use a device because it exists, and don't take the easiest path.
@@ -87,8 +89,19 @@ the mobs, props and effects, triggered by real game events so things happen on c
 user's skin and characters in `"looks"` / `"people"`.
 
 ### Step 7: Record and check
-`python3 engine/tools/scene.py run plans/*.json` (run it in the background and check on it; it stops by itself
-and says why if anything goes wrong). Then **look at the frames** in `out/<name>/frames/` and at each camera video
+**Preview first, export once.** A full export (especially with shaders) takes minutes per scene; a camera in a tree
+or behind the player found after that costs the whole export again. So:
+1. `python3 engine/tools/scene.py run plans/<scene>.json --preview` records the scene (no shaders) and exports every
+   camera at quarter size, 10 fps, without shaders, into `out/<name>/preview/` with a contact sheet per camera
+   (`<camera>_sheet.jpg`, 8 frames across the shot). Seconds per camera.
+2. **Open every sheet** and check: the subject in frame the whole shot, nothing between the camera and the subject
+   (trees, walls, the player's back), props and labels where they should be and fully in frame.
+3. Fix cameras in `out/<name>/cameras.json` and run `--preview` again (it reuses the recording). A prop or action
+   fix needs a new recording: fix the plan, delete `out/<name>/replay.zip`, `--preview` again.
+4. Only when every sheet is right: `python3 engine/tools/scene.py run plans/<scene>.json --export` for the real
+   videos (with shaders if the plan asks for them). Never use a full export to find out whether a camera works.
+
+Then **look at the frames** in `out/<name>/frames/` and at each camera video
 before going on: the subject in frame, nothing popping in, the action on cue. Every export is also scanned for
 jumpy motion (`out/<name>/smooth.json`, printed as `smooth:` lines): a **FAIL** there (frames that freeze, a frame that
 steps backwards, a camera that lurches fast-slow) is something the viewer will see as lag, so fix it before editing,
@@ -104,8 +117,10 @@ named moment from a recording; captions in the Minecraft font with one coloured 
 changes; graphics only where they show something the words can't. Run `python3 engine/tools/edit.py edit.json`.
 
 ### Step 9: Check before showing (`references/review.md`)
-Look at `<out>_cuts.png` (a frame at every cut) and watch the first second frame by frame. Run `python3 engine/tools/check_smooth.py <out>.mp4`: it must pass (no frozen frames, no frame stepping backwards, no camera lurching fast-slow), and say any WARN seconds you looked at. Run the checklist, fix the
-three worst problems, re-cut, and only then show the user, with what you checked. Deliver the MP4 plus a title, a
+Look at `<out>_cuts.png` (a frame at every cut) and watch the first second frame by frame. Run `python3 engine/tools/check_smooth.py <out>.mp4`: it must pass (no frozen frames, no frame stepping backwards, no camera lurching fast-slow), and say any WARN seconds you looked at. Run the checklist and fix
+every problem it finds (camera fixes with `--export`, timing with a re-cut, a re-record only when nothing else
+works), then re-check. Only then show the user, with what you checked. Never deliver a Short with a flaw you
+already listed; if one truly can't be fixed, say which and why. Deliver the MP4 plus a title, a
 description and tags.
 
 ## Ground rules

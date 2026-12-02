@@ -49,6 +49,15 @@
 - Perfect way: hook → step 1 (mechanic) → step 2 → step 3 → result with the number → twist ending.
 - Escalation ladder: hook → you do X → "but smarter players..." → you counter with a mechanic → repeat 4-5x →
   joke ending.
+- **What the biggest ones share** (measured on 12 Shorts from one channel, 43K to 9.3M views):
+  - The viewer is inside the problem ("you" is 4-8 % of the words), about something every player meets: falling,
+    being trapped, being raided, PvP.
+  - A "But…" or "So you…" turn every 4-6 s.
+  - Real numbers, and an exact clever answer.
+  - A puzzle the viewer can argue with gets comments. The 9.3M one has a death clock, four odd items and a fix
+    measured in eighths of a block, and got 1,700 comments of people offering their own escape.
+  - Trivia lists and stories the viewer only watches did 3-50x worse in the same set.
+- **No pauses** longer than ~0.35 s between words, and the video ends within 0.5 s of the last word.
 - With nothing: "You're stuck in <place>. All you have is <thing>." → problem → surprising mechanic → new problem →
   ... → a short payoff line that names the cost ("And you're out. It took three in-game weeks.").
 - Rarest/most: hook with the final number → climb from common to rare → the twist that's rarer than anyone guessed.

@@ -8,6 +8,9 @@
                                              <camera>.mp4 and frames/
       --record          only record (replay + log), no videos
       --export          only export the cameras again from out/<name>/replay.zip (e.g. after editing cameras.json)
+      --preview         framing check before the real export: every camera without shaders, quarter size, 10 fps,
+                        into out/<name>/preview/ with a contact sheet per camera (<camera>_sheet.jpg). Uses the
+                        recording if there is one (records first if not). Seconds per camera instead of minutes.
       --retakes N       record again up to N times if the machine was too busy and the timing drifted (default 3)
       --keep-open       leave the game running afterwards (faster next time; stop it with `stop`)
       --wait-lock MIN   if another game holds the lock, wait up to MIN minutes instead of giving up
@@ -536,8 +539,8 @@ def game_running():
 
 
 def lock_is_ours():
-    # this process's own lock: two runs from the same engine folder used to both pass a folder-only check, run at once
-    # and kill each other's game
+    # this process's own lock: two sessions using the same engine folder used to both pass the folder-only check,
+    # run at once and kill each other's game (11-30: river Short runs + kit test runs)
     return LOCK.exists() and LOCK.read_text().startswith(f"scene-engine scene.py {ROOT} (pid {os.getpid()})")
 
 
@@ -722,6 +725,58 @@ def restart():
     start(None, quiet=True, username=have.get("username", "Actor"), looks=have.get("looks", ""), shaders=have.get("shaders", False))
 
 
+PREVIEW_SCALE, PREVIEW_FPS = 4, 10
+
+
+def small(c):
+    """a camera (or the plan's export block) at preview size: a quarter of the width and height, 10 fps"""
+    c = dict(c)
+    for k in ("width", "height"):
+        if c.get(k):
+            c[k] = max(16, int(c[k]) // PREVIEW_SCALE // 2 * 2)
+    if c.get("fps"):
+        c["fps"] = PREVIEW_FPS
+    return c
+
+
+def preview_plan(path, d):
+    """the same plan with a light export: no shaders, quarter size, 10 fps"""
+    p = json.loads(json.dumps(d))
+    x = p.get("export", {})
+    p["export"] = {**x, "shaders": False, "width": max(16, int(x.get("width", 1080)) // PREVIEW_SCALE // 2 * 2),
+                   "height": max(16, int(x.get("height", 1920)) // PREVIEW_SCALE // 2 * 2), "fps": PREVIEW_FPS}
+    p["cameras"] = [small(c) for c in p.get("cameras", [])]
+    dest = ENGINE / "expanded" / f"{path.stem}.preview.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(p, indent=1))
+    return dest
+
+
+def contact_sheets(gout, dest, d):
+    """move the preview videos to out/<name>/preview/ and lay 8 evenly spaced frames of each side by side"""
+    import re
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    for c in d.get("cameras", []):
+        src = gout / f"{c['name']}.mp4"
+        if not src.exists():
+            continue
+        mp4 = dest / src.name
+        shutil.move(str(src), mp4)
+        info = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4)], capture_output=True, text=True).stderr
+        m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", info)
+        dur = int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3]) if m else 0
+        if dur <= 0:
+            continue
+        sheet = dest / f"{c['name']}_sheet.jpg"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-vf", f"fps=8/{dur:.3f},scale=270:-2,tile=8x1",
+                        "-frames:v", "1", "-q:v", "3", str(sheet)], capture_output=True)
+        times = ", ".join(f"{dur * (k + 0.5) / 8:.1f}" for k in range(8))
+        say(f"  preview {c['name']}: {sheet}  (frames at {times} s)")
+    say("  look at every sheet: subject in frame, nothing blocking the view (trees, walls, the player's back), props where "
+        "they should be. Fix cameras in out/<name>/cameras.json and --preview again; real export only once they're right.")
+
+
 def run(args):
     plans = []
     for p in args.plans:
@@ -764,7 +819,8 @@ def run(args):
             slow = d.get("slow", [])   # "slow" windows take (20 / rate) times longer in real time
             for w in ([slow] if isinstance(slow, dict) else slow):
                 ticks += int((w["to"] - w["from"]) * (20 / w.get("rate", 4) - 1))
-            if not args.export:
+            preview = getattr(args, "preview", False)
+            if not args.export and not (preview and (out / "replay.zip").exists() and (out / "log.json").exists()):
                 start(None, quiet=True, username=username, looks=looks, shaders=False)   # record without shaders (lighter)
                 ok = False
                 for take in range(1, args.retakes + 1):
@@ -789,7 +845,9 @@ def run(args):
                 for f in ("replay.zip", "log.json"):
                     shutil.copy2(gout / f, out / f)
             if not args.record:
-                start(None, quiet=True, username=username, looks=looks, shaders=bool(d.get("export", {}).get("shaders")))
+                if preview:
+                    path = preview_plan(path, d)
+                start(None, quiet=True, username=username, looks=looks, shaders=False if preview else bool(d.get("export", {}).get("shaders")))
                 gout.mkdir(parents=True, exist_ok=True)
                 for f in ("replay.zip", "log.json"):        # export only: bring the recording to the game side
                     if not (gout / f).exists() and (out / f).exists():
@@ -809,8 +867,10 @@ def run(args):
                     shutil.copy2(override, gout / "cameras.json")
                 else:
                     (gout / "cameras.json").unlink(missing_ok=True)
+                if preview and (gout / "cameras.json").exists():
+                    (gout / "cameras.json").write_text(json.dumps([small(c) for c in json.loads((gout / "cameras.json").read_text())], indent=1))
                 for c in d.get("cameras", []):
-                    for folder in (out, gout):
+                    for folder in ((gout,) if preview else (out, gout)):   # a preview never touches the real videos
                         (folder / f"{c['name']}.mp4").unlink(missing_ok=True)
                 ok, err = run_step(path, name, "export", 600 + 180 * len(d.get("cameras", [])))
                 if not ok:
@@ -818,6 +878,9 @@ def run(args):
                     if "stuck" in (err or "") or "closed" in (err or ""):
                         restart()
                     failed.append(name)
+                    continue
+                if preview:
+                    contact_sheets(gout, out / "preview", d)
                     continue
                 sync(gout, out, skip=("replay.zip", "log.json", "cameras.json"))
                 # what the editor needs to find moments in the videos: the plan and the cameras as exported
@@ -876,6 +939,7 @@ def main():
     g = r.add_mutually_exclusive_group()
     g.add_argument("--record", action="store_true")
     g.add_argument("--export", action="store_true")
+    g.add_argument("--preview", action="store_true", help="quick framing check: no shaders, quarter size, 10 fps, out/<name>/preview/")
     r.add_argument("--retakes", type=int, default=3)
     r.add_argument("--keep-open", action="store_true")
     r.add_argument("--wait-lock", type=int, default=0)
