@@ -1,68 +1,67 @@
 name: Bug report
-description: Something broke or crashed while making a Short
+description: Something broke or didn't work while making a Short
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting this. The more of the error you paste, the faster it gets fixed.
+        Thanks for reporting this! Don't worry if you're not sure about something, just pick "I don't know".
   - type: dropdown
     id: computer
     attributes:
-      label: Computer
+      label: What computer are you on?
       options:
         - Mac
         - Windows
+        - Something else
+        - I don't know
     validations:
       required: true
   - type: dropdown
     id: ran-in
     attributes:
-      label: What did you run the skill in?
-      description: The skill is made and tested for Claude Code.
+      label: Where did you use the skill?
       options:
         - Claude Code
-        - The Claude app's agent mode (not Claude Code)
-        - Antigravity / Gemini
+        - The Claude app (not Claude Code)
+        - Antigravity or Gemini
         - Codex
         - Something else
+        - I don't know
     validations:
       required: true
   - type: dropdown
     id: step
     attributes:
-      label: Which step broke?
+      label: When did it break?
       options:
-        - Installing or first setup
-        - Picking the topic or writing the script
-        - Minecraft opening or crashing
-        - Recording the scenes
-        - The voice
-        - Cutting the final video
-        - Not sure
+        - While installing it
+        - Minecraft wouldn't open, or it crashed
+        - While it was recording in Minecraft
+        - Making the voice
+        - Making the final video
+        - Something else
+        - I don't know
     validations:
       required: true
   - type: textarea
     id: what-happened
     attributes:
       label: What happened?
-      description: What you asked for, and what went wrong.
+      description: Just say it in your own words, like you'd tell a friend.
+      placeholder: "I asked it to make a Short about diamonds, Minecraft opened, then it closed and nothing happened."
     validations:
       required: true
   - type: textarea
     id: error
     attributes:
-      label: The error
+      label: The error message (if you have one)
       description: |
-        Paste the whole error. If Minecraft crashed, open the crash report file the error names
-        (in engine/run/crash-reports) and paste it here. If the game closed by itself, paste the end of
-        engine/run/scene-engine/game.log.
+        Copy and paste any error or red text here. Can't find one? Ask Claude: "show me the full error and the newest crash report", then paste what it gives you. If you still can't find it, leave this empty.
       render: shell
-    validations:
-      required: true
   - type: textarea
     id: extra
     attributes:
-      label: Anything else?
-      description: Screenshots or anything you already tried.
+      label: Screenshots (optional)
+      description: Drag any screenshots in here.
