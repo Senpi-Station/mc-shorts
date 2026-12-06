@@ -1,0 +1,68 @@
+name: Bug report
+description: Something broke or crashed while making a Short
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. The more of the error you paste, the faster it gets fixed.
+  - type: dropdown
+    id: computer
+    attributes:
+      label: Computer
+      options:
+        - Mac
+        - Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: ran-in
+    attributes:
+      label: What did you run the skill in?
+      description: The skill is made and tested for Claude Code.
+      options:
+        - Claude Code
+        - The Claude app's agent mode (not Claude Code)
+        - Antigravity / Gemini
+        - Codex
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step broke?
+      options:
+        - Installing or first setup
+        - Picking the topic or writing the script
+        - Minecraft opening or crashing
+        - Recording the scenes
+        - The voice
+        - Cutting the final video
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you asked for, and what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: The error
+      description: |
+        Paste the whole error. If Minecraft crashed, open the crash report file the error names
+        (in engine/run/crash-reports) and paste it here. If the game closed by itself, paste the end of
+        engine/run/scene-engine/game.log.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots or anything you already tried.
