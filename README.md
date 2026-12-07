@@ -8,7 +8,7 @@ A Claude Code skill that makes finished Minecraft explainer Shorts on your compu
 
 ## What you need
 - A Mac (Apple Silicon or Intel), or a Windows 10 or 11 PC. Windows support is new. If something breaks, open an issue on GitHub (https://github.com/tenaxtime/claude-mc-shorts/issues) and it gets fixed.
-- Minecraft: Java Edition. This is made for people who own the game.
+- Minecraft: Java Edition.
 - Claude Code.
 - About 5 GB of free disk space.
 - A voice for the Short: record it yourself, or use ElevenLabs. Up to you.
