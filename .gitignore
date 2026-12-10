@@ -4,6 +4,7 @@ engine/build/
 engine/.gradle/
 engine/jdk/
 engine/models/
+models/
 engine/pyenv/
 engine/expanded/
 engine/whisper/
